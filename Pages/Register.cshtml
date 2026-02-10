@@ -1,0 +1,166 @@
+﻿@page
+@model WebApplication1.Pages.RegisterModel
+@{
+ ViewData["Title"] = "Register - Ace Job Agency";
+}
+
+<div class="container mt-5">
+ <div class="row justify-content-center">
+ <div class="col-md-8">
+ <div class="card shadow">
+ <div class="card-header bg-primary text-white">
+ <h3 class="mb-0">Ace Job Agency - Member Registration</h3>
+ </div>
+ <div class="card-body p-4">
+ <form method="post" enctype="multipart/form-data" id="registerForm">
+ @Html.AntiForgeryToken()
+ 
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Input.FirstName" class="form-label">First Name *</label>
+ <input asp-for="Input.FirstName" class="form-control" />
+ <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Input.LastName" class="form-label">Last Name *</label>
+ <input asp-for="Input.LastName" class="form-control" />
+ <span asp-validation-for="Input.LastName" class="text-danger"></span>
+ </div>
+ </div>
+
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Input.Gender" class="form-label">Gender *</label>
+ <select asp-for="Input.Gender" class="form-select">
+ <option value="">Select Gender</option>
+ <option value="Male">Male</option>
+ <option value="Female">Female</option>
+ <option value="Other">Other</option>
+ </select>
+ <span asp-validation-for="Input.Gender" class="text-danger"></span>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Input.NRIC" class="form-label">NRIC *</label>
+ <input asp-for="Input.NRIC" class="form-control" placeholder="S1234567A" />
+ <span asp-validation-for="Input.NRIC" class="text-danger"></span>
+ </div>
+ </div>
+
+ <div class="mb-3">
+ <label asp-for="Input.Email" class="form-label">Email Address *</label>
+ <input asp-for="Input.Email" type="email" class="form-control" />
+ <span asp-validation-for="Input.Email" class="text-danger"></span>
+ </div>
+
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Input.Password" class="form-label">Password *</label>
+ <input asp-for="Input.Password" type="password" class="form-control" id="password" />
+ <span asp-validation-for="Input.Password" class="text-danger"></span>
+ <div id="passwordStrength" class="mt-1"></div>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Input.ConfirmPassword" class="form-label">Confirm Password *</label>
+ <input asp-for="Input.ConfirmPassword" type="password" class="form-control" />
+ <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+ </div>
+ </div>
+
+ <div class="mb-3">
+ <label asp-for="Input.DateOfBirth" class="form-label">Date of Birth *</label>
+ <input asp-for="Input.DateOfBirth" type="date" class="form-control" 
+ min="1900-01-01" 
+ max="@DateTime.Now.AddYears(-18).ToString("yyyy-MM-dd")" 
+ value="@DateTime.Now.AddYears(-20).ToString("yyyy-MM-dd")" />
+ <span asp-validation-for="Input.DateOfBirth" class="text-danger"></span>
+ </div>
+
+ <div class="mb-3">
+ <label asp-for="Input.Resume" class="form-label">Resume (.docx or .pdf, max5MB)</label>
+ <input asp-for="Input.Resume" type="file" class="form-control" accept=".docx,.pdf" />
+ <span asp-validation-for="Input.Resume" class="text-danger"></span>
+ </div>
+
+ <div class="mb-3">
+ <label asp-for="Input.WhoAmI" class="form-label">Who Am I</label>
+ <textarea asp-for="Input.WhoAmI" class="form-control" rows="4" placeholder="Tell us about yourself..."></textarea>
+ <span asp-validation-for="Input.WhoAmI" class="text-danger"></span>
+ </div>
+
+ <input type="hidden" asp-for="Input.RecaptchaToken" id="recaptchaToken" />
+ 
+ <div class="d-grid gap-2">
+ <button type="submit" class="btn btn-primary btn-lg">Register</button>
+ </div>
+ 
+ <div class="text-center mt-3">
+ <p>Already have an account? <a asp-page="/Login">Login here</a></p>
+ </div>
+ </form>
+
+ @if (TempData["SuccessMessage"] != null)
+ {
+ <div class="alert alert-success mt-3">@TempData["SuccessMessage"]</div>
+ }
+ @if (TempData["ErrorMessage"] != null)
+ {
+ <div class="alert alert-danger mt-3">@TempData["ErrorMessage"]</div>
+ }
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+ <partial name="_ValidationScriptsPartial" />
+ <script src="https://www.google.com/recaptcha/api.js?render=6LfVv2UsAAAAAC9hMM2toZkmbFKslYQRG2jJleZR"></script>
+ 
+ <script>
+ // Password strength checker
+ document.getElementById('password').addEventListener('input', function() {
+ const password = this.value;
+ const strengthDiv = document.getElementById('passwordStrength');
+ 
+ let score =0;
+ if (password.length >=12) score++;
+ if (/[a-z]/.test(password)) score++;
+ if (/[A-Z]/.test(password)) score++;
+ if (/\d/.test(password)) score++;
+ if (/[^a-zA-Z0-9]/.test(password)) score++;
+ 
+ let strength = '';
+ let color = '';
+ 
+ if (score ===5) {
+ strength = 'Strong';
+ color = 'text-success';
+ } else if (score >=3) {
+ strength = 'Medium';
+ color = 'text-warning';
+ } else {
+ strength = 'Weak';
+ color = 'text-danger';
+ }
+ 
+ strengthDiv.innerHTML = `<small class="${color}">Password Strength: ${strength}</small>`;
+ });
+
+ // reCAPTCHA v3
+ document.getElementById('registerForm').addEventListener('submit', function(e) {
+ e.preventDefault();
+ 
+ grecaptcha.ready(function() {
+ grecaptcha.execute('6LfVv2UsAAAAAC9hMM2toZkmbFKslYQRG2jJleZR', {action: 'register'}).then(function(token) {
+ document.getElementById('recaptchaToken').value = token;
+ document.getElementById('registerForm').submit();
+ });
+ });
+ });
+
+ // Date of Birth validation (must be18+)
+ const today = new Date();
+ const maxDate = new Date(today.getFullYear() -18, today.getMonth(), today.getDate());
+ document.querySelector('input[type="date"]').max = maxDate.toISOString().split('T')[0];
+ </script>
+}

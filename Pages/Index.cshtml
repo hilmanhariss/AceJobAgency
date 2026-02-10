@@ -1,0 +1,88 @@
+﻿@page
+@model WebApplication1.Pages.IndexModel
+@{
+ ViewData["Title"] = "Home - Ace Job Agency";
+}
+
+<div class="container mt-5">
+ @if (Model.CurrentUser != null)
+ {
+ <div class="row">
+ <div class="col-md-8 offset-md-2">
+ <div class="card shadow">
+ <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+ <h3 class="mb-0">Welcome, @Model.CurrentUser.FirstName @Model.CurrentUser.LastName!</h3>
+ <a href="/Logout" class="btn btn-light btn-sm">Logout</a>
+ </div>
+ <div class="card-body p-4">
+ <h5 class="card-title mb-4">Your Profile</h5>
+ 
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>Name:</strong></div>
+ <div class="col-md-8">@Model.CurrentUser.FirstName @Model.CurrentUser.LastName</div>
+ </div>
+
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>Email:</strong></div>
+ <div class="col-md-8">@Model.CurrentUser.Email</div>
+ </div>
+
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>Gender:</strong></div>
+ <div class="col-md-8">@Model.CurrentUser.Gender</div>
+ </div>
+
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>Date of Birth:</strong></div>
+ <div class="col-md-8">@Model.CurrentUser.DateOfBirth.ToString("MMMM dd, yyyy")</div>
+ </div>
+
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>NRIC:</strong></div>
+ <div class="col-md-8">@Model.MaskedNRIC</div>
+ </div>
+
+ @if (!string.IsNullOrEmpty(Model.CurrentUser.WhoAmI))
+ {
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>About Me:</strong></div>
+ <div class="col-md-8">@Html.Raw(Model.CurrentUser.WhoAmI)</div>
+ </div>
+ }
+
+ @if (!string.IsNullOrEmpty(Model.CurrentUser.ResumeFilePath))
+ {
+ <div class="row mb-3">
+ <div class="col-md-4"><strong>Resume:</strong></div>
+ <div class="col-md-8">
+ <a href="@Model.CurrentUser.ResumeFilePath" class="btn btn-outline-primary btn-sm" download="@Model.CurrentUser.ResumeFileName">
+ <i class="bi bi-download"></i> Download Resume
+ </a>
+ </div>
+ </div>
+ }
+
+ <div class="row mt-4">
+ <div class="col-md-12">
+ <small class="text-muted">Member since: @Model.CurrentUser.CreatedDate.ToString("MMMM dd, yyyy")</small>
+ </div>
+ </div>
+ <div class="row mt-4">
+ <div class="col-md-12">
+ <a asp-page="/ChangePassword" class="btn btn-outline-primary">Change Password</a>
+ <a asp-page="/TwoFactorSettings" class="btn btn-outline-secondary ms-2">2FA Settings</a>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ }
+ else
+ {
+ <div class="text-center">
+ <h1>Welcome to Ace Job Agency</h1>
+ <p class="lead">Please <a asp-page="/Login">login</a> or <a asp-page="/Register">register</a> to continue.</p>
+ </div>
+ }
+</div>

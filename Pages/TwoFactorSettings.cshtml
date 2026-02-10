@@ -1,0 +1,50 @@
+@page
+@model WebApplication1.Pages.TwoFactorSettingsModel
+@{
+ ViewData["Title"] = "Two-Factor Authentication";
+}
+
+<div class="container mt-5">
+ <div class="row justify-content-center">
+ <div class="col-md-6">
+ <div class="card shadow">
+ <div class="card-header bg-primary text-white">
+ <h3 class="mb-0">Two-Factor Authentication (2FA)</h3>
+ </div>
+ <div class="card-body p-4">
+ @if (TempData["SuccessMessage"] != null)
+ {
+ <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+ }
+
+ <p>Two-Factor Authentication Status: 
+ <strong>@(Model.Is2FAEnabled ? "Enabled" : "Disabled")</strong>
+ </p>
+
+ @if (Model.Is2FAEnabled)
+ {
+ <p class="text-muted">When you log in, you'll receive a verification code via email.</p>
+ 
+ <form method="post" asp-page-handler="Disable">
+ @Html.AntiForgeryToken()
+ <button type="submit" class="btn btn-danger">Disable2FA</button>
+ </form>
+ }
+ else
+ {
+ <p class="text-muted">Enable2FA for extra security. You'll receive a code via email when logging in.</p>
+ 
+ <form method="post" asp-page-handler="Enable">
+ @Html.AntiForgeryToken()
+ <button type="submit" class="btn btn-success">Enable2FA</button>
+ </form>
+ }
+
+ <div class="mt-3">
+ <a asp-page="/Index" class="btn btn-secondary">Back to Home</a>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>

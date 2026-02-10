@@ -1,0 +1,14 @@
+﻿@page
+@model WebApplication1.Pages.ErrorModel
+@{
+ ViewData["Title"] = "Error";
+}
+
+<div class="container mt-5">
+ <div class="text-center">
+ <h1 class="display-1 text-danger">@Model.StatusCode</h1>
+ <h2 class="mb-4">@Model.ErrorMessage</h2>
+ <p class="lead">@Model.ErrorDescription</p>
+ <a asp-page="/Index" class="btn btn-primary mt-3">Go to Homepage</a>
+ </div>
+</div>
